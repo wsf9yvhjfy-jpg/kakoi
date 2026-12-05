@@ -1,7 +1,7 @@
 /* KAKOI のオフライン用の仕組み（Service Worker）
    アイコンやこのファイルを差し替えたときは、VERSION の数字を上げてください。
    index.html だけを差し替えた場合は、ネットにつながっていれば自動で新しい版になります。 */
-const VERSION = 'kakoi-pwa-2';
+const VERSION = 'kakoi-pwa-3';
 const SHELL = [
   './',
   './index.html',
@@ -31,9 +31,11 @@ self.addEventListener('install', event => {
   })());
 });
 
+// 古い版のキャッシュを捨てる。KAKOI のもの（kakoi- で始まるもの）だけを対象にし、
+// 同じドメインに置いた Kouban などほかのアプリのキャッシュには触らない
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key !== VERSION) await caches.delete(key);
+    for (const key of await caches.keys()) if (key.startsWith('kakoi-') && key !== VERSION) await caches.delete(key);
     await self.clients.claim();
   })());
 });
